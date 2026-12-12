@@ -1,4 +1,4 @@
-platforms = ['antigravity', 'opencode', 'codex', 'claude']
+platforms = ['antigravity', 'claude']
 
 instructions = [
   '~/projects/skills/instructions/AGENTS.md',

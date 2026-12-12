@@ -4,57 +4,37 @@ set -euo pipefail
 
 # Shared utility functions for dotfiles installation
 
-# Refresh sudo authentication
-refresh_sudo() {
-  sudo -v
-}
+DOTFILE_LINKS=(
+  "config/zshrc:$HOME/.zshrc"
+  "config/nvim:$HOME/.config/nvim"
+  "config/rex/init.lua:$HOME/.config/rex/init.lua"
+  "config/worktrunk.toml:$HOME/.config/worktrunk/config.toml"
+  "config/starship.toml:$HOME/.config/starship.toml"
+  "config/ideavimrc:$HOME/.ideavimrc"
+  "config/chai.toml:$HOME/chai.toml"
+)
 
-# Keep sudo authentication active for long-running setup phases
-start_sudo_keepalive() {
-  while true; do
-    sudo -n true
-    sleep 30
-  done 2>/dev/null &
-  KEEPALIVE_PID=$!
-}
-
-# Function to check if a command exists
+# Check if a command exists
 check_command() {
-  local cmd="$1"
-  command -v "$cmd" &>/dev/null
+  command -v "$1" &>/dev/null
 }
 
 # Suppress login message
 suppress_login_message() {
-  echo "Suppressing login message..."
   touch ~/.hushlogin
-  echo "Login message suppressed."
 }
 
-# Prompt for VCS user details to be applied later
-prompt_for_vcs_config() {
-  echo "Enter your details for VCS configuration."
-  read -p "Enter your full name: " vcs_name
-  read -p "Enter your email: " vcs_email
-
-  export VCS_CONFIG_NAME="$vcs_name"
-  export VCS_CONFIG_EMAIL="$vcs_email"
-}
-
-# Apply stored VCS configuration
+# Apply global Git defaults non-interactively
 apply_vcs_config() {
+  local git_name="${GIT_USER_NAME:-Charlie L}"
+  local git_email="${GIT_USER_EMAIL:-charliesbot@gmail.com}"
+
   echo "Applying VCS configuration..."
   git config --global init.defaultBranch main
   git config --global rerere.enabled true
   git config --global remote.pushDefault origin
-
-  if [[ -n "${VCS_CONFIG_NAME:-}" && -n "${VCS_CONFIG_EMAIL:-}" ]]; then
-    git config --global user.name "${VCS_CONFIG_NAME}"
-    git config --global user.email "${VCS_CONFIG_EMAIL}"
-    echo "VCS user name and email have been set."
-  else
-    echo "VCS user details not provided."
-  fi
+  git config --global user.name "$git_name"
+  git config --global user.email "$git_email"
 }
 
 # Install Homebrew
@@ -66,99 +46,69 @@ install_brew() {
     NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   fi
 
-  echo "Setting up Homebrew environment..."
-
   if [[ "$(uname)" == "Darwin" ]]; then
     eval "$(/opt/homebrew/bin/brew shellenv)"
   else
     eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
   fi
-
 }
 
-# Create symlinks for dotfiles
-create_symlinks() {
+# Symlink dotfiles into $HOME from DOTFILE_LINKS
+link_dotfiles() {
+  local dotfiles_dir="${DOTFILES_DIR:-$HOME/dotfiles}"
+  local entry rel src dst
+
+  echo "Linking dotfiles..."
+  mkdir -p "$HOME/projects"
+
+  for entry in "${DOTFILE_LINKS[@]}"; do
+    rel="${entry%%:*}"
+    dst="${entry#*:}"
+    src="$dotfiles_dir/$rel"
+
+    mkdir -p "$(dirname "$dst")"
+    if [[ -d "$dst" && ! -L "$dst" ]]; then
+      rm -rf "$dst"
+    fi
+    ln -sfn "$src" "$dst"
+  done
+}
+
+# Install packages from Brewfile
+install_packages() {
   local dotfiles_dir="${DOTFILES_DIR:-$HOME/dotfiles}"
 
-  echo "Replacing existing configs with dotfiles..."
-  rm -rf ~/.vim ~/.vimrc ~/.zshrc ~/.config/nvim ~/.ideavimrc ~/.config/starship.toml ~/.config/ghostty ~/.config/herdr/config.toml ~/.config/worktrunk/config.toml ~/chai.toml 2>/dev/null
+  echo "Installing packages from Brewfile..."
+  brew bundle check --file="$dotfiles_dir/Brewfile" >/dev/null 2>&1 ||
+    brew bundle install --file="$dotfiles_dir/Brewfile"
 
-  echo "Creating symlinks..."
-  mkdir -p ~/projects ~/.config ~/.config/herdr ~/.config/worktrunk
-
-  ln -s "$dotfiles_dir/config/zshrc" ~/.zshrc
-  ln -s "$dotfiles_dir/config/nvim" ~/.config/nvim
-  ln -s "$dotfiles_dir/config/ghostty" ~/.config/ghostty
-  ln -s "$dotfiles_dir/config/herdr.toml" ~/.config/herdr/config.toml
-  ln -s "$dotfiles_dir/config/worktrunk.toml" ~/.config/worktrunk/config.toml
-  ln -s "$dotfiles_dir/config/starship.toml" ~/.config/starship.toml
-  ln -s "$dotfiles_dir/config/ideavimrc" ~/.ideavimrc
-  ln -s "$dotfiles_dir/config/chai.toml" ~/chai.toml
-}
-
-# Install common brew packages
-install_brew_packages() {
-  refresh_sudo
-  brew update
-
-  brew install \
-    jesseduffield/lazydocker/lazydocker \
-    hunk \
-    worktrunk \
-    neovim \
-    zoxide \
-    zsh-autosuggestions \
-    zsh-syntax-highlighting \
-    starship \
-    devcontainer \
-    scrcpy \
-    gh \
-    go \
-    node \
-    pnpm \
-    fd \
-    ripgrep \
-    tree-sitter \
-    fzf
-
-  gh extension install github/gh-stack --force
-
-  # Install fonts
-  brew install --cask \
-    font-jetbrains-mono \
-    font-cascadia-code
+  if check_command gh; then
+    if gh auth status &>/dev/null; then
+      gh extension install github/gh-stack --force
+    else
+      echo "GitHub CLI not authenticated; skipping gh-stack install. Run 'gh extension install github/gh-stack' after 'gh auth login'."
+    fi
+  fi
 }
 
 # Install AI CLI tools
 install_ai_tools() {
   echo "Installing AI CLI tools..."
 
-  # Claude Code (native installer, auto-updates)
   if check_command claude; then
     echo "Claude Code is already installed."
   else
     curl -fsSL https://claude.ai/install.sh | bash
   fi
 
-  # OpenCode
-  if check_command opencode; then
-    echo "OpenCode is already installed."
-  else
-    curl -fsSL https://opencode.ai/install | bash
-  fi
-
-  # Ollama
-  if check_command ollama; then
-    echo "Ollama is already installed."
-  else
-    curl -fsSL https://ollama.com/install.sh | sh
-  fi
-
-  # Antigravity CLI
   if check_command antigravity; then
     echo "Antigravity CLI is already installed."
   else
     curl -fsSL https://antigravity.google/cli/install.sh | bash
+  fi
+
+  if check_command rex; then
+    rex skill setup
   fi
 
   echo "AI CLI tools installed."
@@ -180,23 +130,6 @@ install_android_cli() {
   fi
 
   echo "Android CLI installed."
-}
-
-# Setup ZSH as default shell
-setup_zsh_shell() {
-  if [[ "${SHELL:-}" == *"zsh" ]]; then
-    echo "ZSH is the default shell."
-  else
-    zsh_path=$(which zsh)
-
-    echo "Setting up zsh as your default shell..."
-    if chsh -s "$zsh_path"; then
-      echo "Setup complete. Log out and back in to start using zsh as your default shell."
-    else
-      echo "Error: Failed to change the default shell."
-      echo "Please try running 'chsh -s $(which zsh)' manually."
-    fi
-  fi
 }
 
 # Print completion message

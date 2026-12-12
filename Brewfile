@@ -1,0 +1,32 @@
+# Shared CLI tools (macOS + Linux)
+brew "devcontainer"
+brew "fd"
+brew "fzf"
+brew "gh"
+brew "go"
+brew "neovim"
+brew "node"
+brew "pnpm"
+brew "ripgrep"
+brew "scrcpy"
+brew "starship"
+brew "worktrunk"
+brew "zoxide"
+brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"
+
+# macOS desktop apps & fonts
+if OS.mac?
+  cask "1password"
+  cask "android-studio"
+  cask "antigravity"
+  cask "claude"
+  cask "font-cascadia-code"
+  cask "font-jetbrains-mono"
+  cask "google-chrome"
+  cask "lm-studio"
+  cask "openlogi"
+  cask "orbstack"
+  cask "rex-app"
+  cask "whatsapp"
+end
