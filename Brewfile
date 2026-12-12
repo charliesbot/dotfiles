@@ -19,6 +19,8 @@ brew "zsh-syntax-highlighting"
 if OS.mac?
   cask "1password"
   cask "android-studio"
+  cask "antigravity"
+  cask "claude"
   cask "font-cascadia-code"
   cask "font-jetbrains-mono"
   cask "google-chrome"
