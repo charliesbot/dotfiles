@@ -1,7 +1,6 @@
 .DS_Store
 tags
 test.sh
-.luarc.json
 spell/
-lazy-lock.json
+nvim-pack-lock.json
 .antigravitycli/
