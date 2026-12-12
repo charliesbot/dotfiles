@@ -28,5 +28,6 @@ if OS.mac?
   cask "openlogi"
   cask "orbstack"
   cask "rex-app"
+  cask "tinycast"
   cask "whatsapp"
 end
