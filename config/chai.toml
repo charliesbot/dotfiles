@@ -21,11 +21,7 @@ command = "npx"
 args = ["-y", "firebase-tools@latest", "mcp"]
 
 [skills]
-local = [
-  '~/projects/skills/skills',
-  '~/projects/chai/skills',
-  '~/projects/android-design/skills',
-]
+local = ['~/projects/skills/skills', '~/projects/chai/skills']
 
 [[skills.github]]
 url = 'https://github.com/addyosmani/agent-skills'
@@ -51,6 +47,7 @@ include = [
   'glance-canonical-layouts',
   'ink-app-builder',
   'ink-custom-brush-builder',
+  'ios-to-android',
   'jetpack-compose-performance',
   'leanback-to-compose-tv-migration',
   'litert-lm',
@@ -133,11 +130,3 @@ include = [
 [[skills.github]]
 url = 'https://github.com/max-sixty/worktrunk'
 include = ['worktrunk', 'wt-switch-create']
-
-[[skills.github]]
-url = 'https://github.com/ogulcancelik/herdr'
-include = ['herdr']
-
-[[skills.github]]
-url = 'https://github.com/yschimke/skills'
-include = ['compose-preview', 'compose-ui-builder']
