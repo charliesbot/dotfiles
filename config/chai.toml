@@ -21,11 +21,16 @@ command = "npx"
 args = ["-y", "firebase-tools@latest", "mcp"]
 
 [skills]
-local = ['~/projects/skills/skills', '~/projects/chai/skills']
+local = [
+  '~/projects/skills/skills',
+  '~/projects/chai/skills'
+]
 
 [[skills.github]]
 url = 'https://github.com/addyosmani/agent-skills'
-include = ['code-simplification']
+include = [
+  'code-simplification'
+]
 
 [[skills.github]]
 url = 'https://github.com/android/skills'
@@ -66,7 +71,7 @@ include = [
   'testing-setup',
   'verified-email',
   'wear-compose-m3',
-  'wear-widgets',
+  'wear-widgets'
 ]
 
 [[skills.github]]
@@ -80,34 +85,56 @@ include = [
   'compose-ui-testing-patterns',
   'kotlin-api-design',
   'kotlin-concurrency-and-flow',
-  'kotlin-control-flow',
+  'kotlin-control-flow'
 ]
 
 [[skills.github]]
 url = 'https://github.com/emilkowalski/skills'
 include = [
   'animate',
+  'animate-expo',
+  'animation-performance',
   'animation-vocabulary',
   'apple-design',
+  'ask-emil',
+  'ask-sonner',
+  'break-ui',
+  'choreograph',
   'emil-design-eng',
   'find-animation-opportunities',
+  'fix-layout-shift',
+  'gestures',
   'improve-animations',
+  'interrupt-ui',
+  'learn-taste',
+  'mobile-native',
   'pick-ui-library',
   'prototype',
+  'remove-animations',
   'review-animations',
+  'write-swift'
 ]
 
 [[skills.github]]
 url = 'https://github.com/github/gh-stack'
-include = ['gh-stack']
+include = [
+  'gh-stack'
+]
 
 [[skills.github]]
 url = 'https://github.com/google-labs-code/stitch-skills'
-include = ['design-md', 'enhance-prompt', 'taste-design']
+include = [
+  'design-md',
+  'enhance-prompt',
+  'taste-design'
+]
 
 [[skills.github]]
 url = 'https://github.com/googlechrome/modern-web-guidance'
-include = ['chrome-extensions', 'modern-web-guidance']
+include = [
+  'chrome-extensions',
+  'modern-web-guidance'
+]
 
 [[skills.github]]
 url = 'https://github.com/mattpocock/skills'
@@ -124,9 +151,12 @@ include = [
   'teach',
   'wait-what',
   'wayfinder',
-  'writing-for-agents',
+  'writing-for-agents'
 ]
 
 [[skills.github]]
 url = 'https://github.com/max-sixty/worktrunk'
-include = ['worktrunk', 'wt-switch-create']
+include = [
+  'worktrunk',
+  'wt-switch-create'
+]
