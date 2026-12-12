@@ -7,28 +7,13 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export DOTFILES_DIR="$SCRIPT_DIR"
 
-check_command() {
-    command -v "$1" &>/dev/null
-}
-
-os_type=""
-
-if [[ "$(uname)" == "Darwin" ]]; then
-    os_type="macOS"
-elif check_command dnf; then
-    os_type="Fedora"
-else
-    echo "Unsupported OS. Only macOS and Fedora are supported."
-    exit 1
-fi
-
-echo "$os_type detected. Starting setup..."
-
-case $os_type in
-"macOS")
+case "$(uname)" in
+Darwin)
+    echo "macOS detected. Starting setup..."
     bash "$SCRIPT_DIR/setup/macos/install-macos.sh"
     ;;
-"Fedora")
-    bash "$SCRIPT_DIR/setup/fedora/install-fedora.sh"
+*)
+    echo "Unsupported OS: $(uname). Only macOS is currently supported."
+    exit 1
     ;;
 esac

@@ -4,39 +4,6 @@ set -euo pipefail
 
 # Shared utility functions for dotfiles installation
 
-POLKIT_RULE_FILE="/etc/polkit-1/rules.d/99-temporary-dotfiles-install.rules"
-
-# Function to create temporary polkit rule to prevent graphical password dialogs
-setup_polkit_nopasswd() {
-  echo "Temporarily allowing passwordless polkit actions during setup..."
-  sudo rm -f "$POLKIT_RULE_FILE"
-  echo 'polkit.addRule(function(action, subject) {
-    if (subject.isInGroup("wheel")) {
-        return polkit.Result.YES;
-    }
-});' | sudo tee "$POLKIT_RULE_FILE" >/dev/null
-  echo "Temporary polkit rule created."
-}
-
-# Function to clean up temporary polkit rule
-cleanup_polkit_rule() {
-  sudo rm -f "$POLKIT_RULE_FILE"
-}
-
-# Function to setup authentication for unattended installation
-setup_unattended_auth() {
-  echo "Configuring authentication for unattended installation..."
-
-  setup_polkit_nopasswd
-
-  start_sudo_keepalive
-
-  trap "echo -e '\nCleaning up authentication helpers...'; kill $KEEPALIVE_PID &>/dev/null; cleanup_polkit_rule" EXIT INT TERM
-
-  echo "Authentication configured. Sudo will stay active and no password dialogs will appear."
-  echo
-}
-
 # Refresh sudo authentication
 refresh_sudo() {
   sudo -v
@@ -230,17 +197,6 @@ setup_zsh_shell() {
       echo "Please try running 'chsh -s $(which zsh)' manually."
     fi
   fi
-}
-
-# Configure DNS servers
-configure_dns() {
-  echo "Configuring DNS servers..."
-
-  sudo mkdir -p /etc/systemd/resolved.conf.d
-  echo -e "[Resolve]\nDNS=8.8.8.8 8.8.4.4\nFallbackDNS=1.1.1.1 1.0.0.1" | sudo tee /etc/systemd/resolved.conf.d/99-global-dns.conf >/dev/null
-  sudo systemctl restart systemd-resolved
-
-  echo "DNS configured with Google DNS (primary) and Cloudflare DNS (fallback)."
 }
 
 # Print completion message
