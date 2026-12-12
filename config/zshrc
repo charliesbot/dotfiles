@@ -57,8 +57,8 @@ autoload -Uz compinit
 compinit
 eval "$(wt config shell init zsh)"
 
-source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-source $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
 # Enable FZF if present
 if command -v fzf >/dev/null 2>&1; then
@@ -73,9 +73,6 @@ fi
 
 export FZF_DEFAULT_COMMAND='rg --files --fixed-strings --hidden --follow --glob "!.git/*"'
 
-# OpenCode
-export PATH="$HOME/.opencode/bin:$PATH"
-
 # Antigravity
 export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
 
@@ -83,11 +80,8 @@ export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 export PATH="$HOME/.cargo/bin:$PATH"
 
-# Added by Antigravity IDE
-export PATH="$HOME/.antigravity-ide/antigravity-ide/bin:$PATH"
-
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/charliesbot/.lmstudio/bin"
+# LM Studio CLI (lms)
+export PATH="$PATH:$HOME/.lmstudio/bin"
 # End of LM Studio CLI section
 
 # >>> android autocomplete >>>
