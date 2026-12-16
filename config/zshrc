@@ -24,6 +24,10 @@ if [[ $OSTYPE = (linux)* ]]; then
   }
 else
   export ANDROID_HOME="$HOME/Library/Android/sdk"
+  if [[ -d "/Applications/Android Studio.app/Contents/jbr/Contents/Home" ]]; then
+    export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+    export PATH="$JAVA_HOME/bin:$PATH"
+  fi
 fi
 export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
 export PATH=$PATH:$ANDROID_HOME/emulator
