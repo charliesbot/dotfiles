@@ -24,6 +24,7 @@ if OS.mac?
   cask "font-cascadia-code"
   cask "font-jetbrains-mono"
   cask "google-chrome"
+  cask "google-gemini"
   cask "lm-studio"
   cask "openlogi"
   cask "orbstack"
